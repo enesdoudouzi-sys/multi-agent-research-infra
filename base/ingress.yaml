@@ -3,15 +3,21 @@ kind: Ingress
 metadata:
   name: ingress
   namespace: multi-agent-research
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /
 spec:
   ingressClassName: nginx
   rules:
     - host: research.example.com
       http:
         paths:
-          - path: /api
+          # Keep the FastAPI paths intact: the frontend calls /research.
+          - path: /research
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 80
+          - path: /health
             pathType: Prefix
             backend:
               service:
